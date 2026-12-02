@@ -10,15 +10,9 @@ require("mason-tool-installer").setup({
 		"css-lsp",
 		"rust-analyzer",
 		"copilot-language-server",
-		"html-lsp",
 		"markdown-oxide",
-		"python-lsp-server",
-		"stylelint-language-server",
-		"svelte-language-server",
 		"terraform-ls",
-		"tsc",
-		"typescript-language-server",
-		"vue-language-server",
+		"bash-language-server",
 		-- Formatters
 		"prettier",
 		"prettierd",
@@ -61,4 +55,15 @@ vim.diagnostic.config({
 	},
 })
 
-vim.lsp.enable({ "eslint", "oxlint", "lua_ls", "cssls", "vtsls", "tailwindcss", "rust_analyzer" })
+vim.lsp.enable({
+	"eslint",
+	"oxlint",
+	"lua_ls",
+	"cssls",
+	"vtsls",
+	"tailwindcss",
+	"rust_analyzer",
+	"terraformls",
+	"bashls",
+	"markdown_oxide",
+})

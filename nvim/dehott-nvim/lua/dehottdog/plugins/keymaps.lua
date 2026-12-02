@@ -110,6 +110,9 @@ vim.api.nvim_create_autocmd("LspAttach", {
 			Snacks.rename.rename_file()
 		end, { desc = "Rename file" })
 		bmap("n", "<leader>cl", "<cmd>checkhealth vim.lsp<CR>", { desc = "LSP info" })
+		bmap("n", "<leader>uh", function()
+			vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled({ bufnr = ev.buf }), { bufnr = ev.buf })
+		end, { desc = "Toggle inlay hints" })
 	end,
 })
 
