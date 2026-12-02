@@ -13,6 +13,8 @@ require("snacks").setup({
 	statuscolumn = { enabled = true },
 	words = { enabled = true },
 	picker = { enabled = true },
+	-- oil owns directory buffers. With replace_netrw = true, the tree fails to open after `nvim <dir>`
+	explorer = { enabled = true, replace_netrw = false },
 	scroll = { enabled = false },
 	lazygit = {
 		theme = { activeBorderColor = { fg = "WarningMsg" } },

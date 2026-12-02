@@ -50,6 +50,9 @@ end, { desc = "Undo history" })
 map("n", "sf", function()
 	require("oil").open_float(nil, { preview = {} })
 end, { desc = "File explorer" })
+map("n", "<leader>e", function()
+	Snacks.explorer()
+end, { desc = "File tree" })
 vim.api.nvim_create_autocmd("FileType", {
 	group = vim.api.nvim_create_augroup("dehottdog.oil", { clear = true }),
 	pattern = "oil",
@@ -244,10 +247,10 @@ map("n", "<leader>ab", "<cmd>ClaudeCodeAdd %<CR>", { desc = "Add buffer to Claud
 map("x", "<leader>as", "<cmd>ClaudeCodeSend<CR>", { desc = "Send selection to Claude" })
 map("n", "<leader>aa", "<cmd>ClaudeCodeDiffAccept<CR>", { desc = "Accept Claude diff" })
 map("n", "<leader>ad", "<cmd>ClaudeCodeDiffDeny<CR>", { desc = "Reject Claude diff" })
--- vim.pack has no ft key, so add the oil keymap per buffer
+-- vim.pack has no ft key, so add the tree keymap per buffer
 vim.api.nvim_create_autocmd("FileType", {
 	group = vim.api.nvim_create_augroup("dehottdog.claudecode", { clear = true }),
-	pattern = "oil",
+	pattern = { "oil", "snacks_picker_list" },
 	desc = "Add the file under the cursor to Claude",
 	callback = function(ev)
 		map("n", "<leader>as", "<cmd>ClaudeCodeTreeAdd<CR>", { buffer = ev.buf, desc = "Add file to Claude" })
