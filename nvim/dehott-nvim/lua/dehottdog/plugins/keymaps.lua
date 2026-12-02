@@ -28,10 +28,31 @@ end, { desc = "Notification history" })
 map("n", ";h", function()
 	Snacks.picker.git_diff()
 end, { desc = "Git hunks" })
+map("n", ";k", function()
+	Snacks.picker.keymaps()
+end, { desc = "Keymaps" })
+map({ "n", "x" }, ";w", function()
+	Snacks.picker.grep_word()
+end, { desc = "Grep word or selection" })
+map("n", ";s", function()
+	Snacks.picker.lsp_symbols()
+end, { desc = "Document symbols" })
+map("n", ";S", function()
+	Snacks.picker.lsp_workspace_symbols()
+end, { desc = "Workspace symbols" })
+map("n", ";o", function()
+	Snacks.picker.smart()
+end, { desc = "Smart files" })
+map("n", ";u", function()
+	Snacks.picker.undo()
+end, { desc = "Undo history" })
 
 map("n", "sf", function()
 	require("oil").open_float(nil, { preview = {} })
 end, { desc = "File explorer" })
+map("n", "<leader>e", function()
+	Snacks.explorer()
+end, { desc = "File tree" })
 vim.api.nvim_create_autocmd("FileType", {
 	group = vim.api.nvim_create_augroup("dehottdog.oil", { clear = true }),
 	pattern = "oil",
@@ -110,6 +131,9 @@ vim.api.nvim_create_autocmd("LspAttach", {
 			Snacks.rename.rename_file()
 		end, { desc = "Rename file" })
 		bmap("n", "<leader>cl", "<cmd>checkhealth vim.lsp<CR>", { desc = "LSP info" })
+		bmap("n", "<leader>uh", function()
+			vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled({ bufnr = ev.buf }), { bufnr = ev.buf })
+		end, { desc = "Toggle inlay hints" })
 	end,
 })
 
@@ -223,10 +247,10 @@ map("n", "<leader>ab", "<cmd>ClaudeCodeAdd %<CR>", { desc = "Add buffer to Claud
 map("x", "<leader>as", "<cmd>ClaudeCodeSend<CR>", { desc = "Send selection to Claude" })
 map("n", "<leader>aa", "<cmd>ClaudeCodeDiffAccept<CR>", { desc = "Accept Claude diff" })
 map("n", "<leader>ad", "<cmd>ClaudeCodeDiffDeny<CR>", { desc = "Reject Claude diff" })
--- vim.pack has no ft key, so add the oil keymap per buffer
+-- vim.pack has no ft key, so add the tree keymap per buffer
 vim.api.nvim_create_autocmd("FileType", {
 	group = vim.api.nvim_create_augroup("dehottdog.claudecode", { clear = true }),
-	pattern = "oil",
+	pattern = { "oil", "snacks_picker_list" },
 	desc = "Add the file under the cursor to Claude",
 	callback = function(ev)
 		map("n", "<leader>as", "<cmd>ClaudeCodeTreeAdd<CR>", { buffer = ev.buf, desc = "Add file to Claude" })
