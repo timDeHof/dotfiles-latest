@@ -50,3 +50,4 @@ source "$ZDOTDIR/prompt.zsh"        # Prompt / theme
 
 #   exec tmux attach-session -t dev
 # fi
+export PATH="$PATH:$HOME/scripts"
