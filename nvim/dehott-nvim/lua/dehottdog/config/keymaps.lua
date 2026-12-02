@@ -4,11 +4,24 @@ map("n", "x", '"_x', { desc = "Delete char without copying" })
 map({ "n", "x" }, "<leader>d", '"_d', { desc = "Delete without copying" })
 map({ "n", "x" }, "<leader>c", '"_c', { desc = "Change without copying" })
 map({ "n", "x" }, "<leader>p", '"0p', { desc = "Paste last yank" })
-map("n", "dw", 'vb"_d', { desc = "Delete word backwards without copying" })
 
 map("n", "+", "<C-a>", { desc = "Increment number" })
 map("n", "-", "<C-x>", { desc = "Decrement number" })
 map("n", "<C-a>", "gg<S-v>G", { desc = "Select all" })
+
+-- An Option key that composes (left in Ghostty) sends Option+j/k as ∆ / ˚
+for _, keys in ipairs({ { down = "<M-j>", up = "<M-k>" }, { down = "∆", up = "˚" } }) do
+	map("n", keys.down, "<cmd>silent! execute 'move .+' . v:count1<CR>==", { silent = true, desc = "Move line down" })
+	map("n", keys.up, "<cmd>silent! execute 'move .-' . (v:count1 + 1)<CR>==", { silent = true, desc = "Move line up" })
+	map("x", keys.down, ":<C-u>silent! execute \"'<,'>move '>+\" . v:count1<CR>gv=gv", {
+		silent = true,
+		desc = "Move selection down",
+	})
+	map("x", keys.up, ":<C-u>silent! execute \"'<,'>move '<-\" . (v:count1 + 1)<CR>gv=gv", {
+		silent = true,
+		desc = "Move selection up",
+	})
+end
 
 map("n", "te", "<cmd>tabedit<CR>", { desc = "New tab" })
 map("n", "<Tab>", "<cmd>tabnext<CR>", { desc = "Next tab" })
