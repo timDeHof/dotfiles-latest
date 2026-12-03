@@ -1,0 +1,13 @@
+# Set the working directory for the session
+cd ~/Dev/aoc/
+
+# Optional: set the window layout (e.g., splits, tall, stack)
+layout tall
+
+# First tab (inherits the cd directory above)
+new_tab editor
+launch nvim .
+
+# Second tab in the same folder (or cd again for a subfolder)
+new_tab terminal
+launch
