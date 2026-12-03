@@ -62,7 +62,7 @@ ENTRIES=(
   "bashrc/bashrc-file.sh|$HOME/.bashrc|"
   "tmux/tmux.conf.sh|$HOME/.tmux.conf|cmd:tmux"
   "alacritty/alacritty.toml|$HOME/.config/alacritty/alacritty.toml|cmd:alacritty"
-  "kitty/kitty.conf|$HOME/.config/kitty/kitty.conf|cmd:kitty"
+  "kitty|$HOME/.config/kitty|cmd:kitty"
   # wezterm is intentionally unmanaged: ~/.config/wezterm/wezterm.lua is a
   # hand-tuned local config (Tokyo Night Storm / MesloLGS 19pt) and kitty is
   # the daily driver. Adding it back would clobber that with the inherited
