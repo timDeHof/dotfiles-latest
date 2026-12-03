@@ -12,8 +12,12 @@
 # LC_ALL=C makes the match byte-wise, so it does not depend on the user's locale.
 _ide_bad_path() {
   local LC_ALL=C
+  # U+2000 to U+200A are listed one by one: zsh on Linux missed U+2004 to U+200A in a [\x80-\x8a] byte range
   [[ $1 == *[[:cntrl:]\$]* || $1 == *$'\xe2\x80\xa8'* || $1 == *$'\xe2\x80\xa9'* || $1 == *$'\xc2\x85'* ||
-     $1 == *' ' || $1 == *$'\xc2\xa0' || $1 == *$'\xe1\x9a\x80' || $1 == *$'\xe2\x80'[$'\x80'-$'\x8a'] ||
+     $1 == *' ' || $1 == *$'\xc2\xa0' || $1 == *$'\xe1\x9a\x80' ||
+     $1 == *$'\xe2\x80\x80' || $1 == *$'\xe2\x80\x81' || $1 == *$'\xe2\x80\x82' || $1 == *$'\xe2\x80\x83' ||
+     $1 == *$'\xe2\x80\x84' || $1 == *$'\xe2\x80\x85' || $1 == *$'\xe2\x80\x86' || $1 == *$'\xe2\x80\x87' ||
+     $1 == *$'\xe2\x80\x88' || $1 == *$'\xe2\x80\x89' || $1 == *$'\xe2\x80\x8a' ||
      $1 == *$'\xe2\x80\xaf' || $1 == *$'\xe2\x81\x9f' || $1 == *$'\xe3\x80\x80' ]]
 }
 typeset -g _IDE_SESSION=${${(%):-%x}:A:h:h}/kitty/ide-session.tmpl   # repo copy, found from this file's real path
