@@ -12,7 +12,7 @@ vim.api.nvim_create_autocmd("WinEnter", {
 	group = group,
 	desc = "Show cursorline in the active window",
 	callback = function()
-		vim.wo.cursorline = true
+		vim.wo.cursorline = vim.bo.filetype ~= "dashboard"
 	end,
 })
 
