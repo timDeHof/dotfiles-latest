@@ -65,4 +65,6 @@ vim.lsp.document_color.enable(false)
 require("nvim-highlight-colors").setup({
 	enable_named_colors = false,
 	enable_tailwind = false,
+	-- Only the \033[1;31m form (digit;digit digit) is matched, not \e[31m or \033[31m
+	enable_ansi = true,
 })

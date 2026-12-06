@@ -9,7 +9,7 @@ local function check(mode, lhs, buffer)
 	end
 	out[#out + 1] = string.format("%s %-10s %s", mode, lhs, ok and "plugins/keymaps.lua" or "FAIL")
 end
-for _, k in ipairs({ ";f", ";r", ";;", "\\\\", ";e", ";n", ";h", ";k", ";w", ";s", ";S", ";o", ";u", "sf", "<leader>e" }) do
+for _, k in ipairs({ ";f", ";r", ";;", "\\\\", ";e", ";n", ";h", ";k", ";w", ";s", ";S", ";o", ";u", ";t", "sf", "<leader>e" }) do
 	check("n", k)
 end
 check("x", ";w")
