@@ -7,12 +7,30 @@ local lazygit_edit = table.concat({
 	' && nvim --server "$NVIM" --remote {{filename}})',
 })
 
+-- Recent files and open buffers skip gitignore, so hide secrets like .env and .env.local from those lists and their preview
+local hide_env = {
+	filter = function(item)
+		local name = vim.fs.basename(item.file or "")
+		if name == ".env.example" or name == ".env.sample" then
+			return true
+		end
+		return name ~= ".env" and not vim.startswith(name, ".env.")
+	end,
+}
+
 require("snacks").setup({
 	notifier = { enabled = true },
 	indent = { enabled = true },
 	statuscolumn = { enabled = true },
 	words = { enabled = true },
-	picker = { enabled = true },
+	picker = {
+		enabled = true,
+		sources = {
+			recent = { filter = hide_env },
+			buffers = { filter = hide_env },
+			explorer = { hidden = true },
+		},
+	},
 	-- oil owns directory buffers. With replace_netrw = true, the tree fails to open after `nvim <dir>`
 	explorer = { enabled = true, replace_netrw = false },
 	scroll = { enabled = false },
