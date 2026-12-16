@@ -9,7 +9,7 @@ map("n", "+", "<C-a>", { desc = "Increment number" })
 map("n", "-", "<C-x>", { desc = "Decrement number" })
 map("n", "<C-a>", "gg<S-v>G", { desc = "Select all" })
 
--- An Option key that composes (left in Ghostty) sends Option+j/k as ∆ / ˚
+-- kitty sends Option+j/k as <M-j>/<M-k> (macos_option_as_alt). An Option key that composes sends ∆ / ˚
 for _, keys in ipairs({ { down = "<M-j>", up = "<M-k>" }, { down = "∆", up = "˚" } }) do
 	map("n", keys.down, "<cmd>silent! execute 'move .+' . v:count1<CR>==", { silent = true, desc = "Move line down" })
 	map("n", keys.up, "<cmd>silent! execute 'move .-' . (v:count1 + 1)<CR>==", { silent = true, desc = "Move line up" })

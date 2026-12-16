@@ -1,5 +1,6 @@
 vim.pack.add({
 	{ src = "https://github.com/catppuccin/nvim", name = "catppuccin" },
+	"https://github.com/nvimdev/dashboard-nvim",
 	"https://github.com/nvim-mini/mini.icons",
 	"https://github.com/nvim-mini/mini.pairs",
 	"https://github.com/nvim-mini/mini.ai",
@@ -27,6 +28,7 @@ vim.pack.add({
 })
 
 require("dehottdog.plugins.colorscheme")
+require("dehottdog.plugins.dashboard")
 require("dehottdog.plugins.snacks")
 require("dehottdog.plugins.ui")
 require("dehottdog.plugins.explorer")
