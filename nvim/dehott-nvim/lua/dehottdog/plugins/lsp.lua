@@ -13,6 +13,7 @@ require("mason-tool-installer").setup({
 		"markdown-oxide",
 		"terraform-ls",
 		"bash-language-server",
+		"python-lsp-server",
 		-- Formatters
 		"prettier",
 		"prettierd",
@@ -66,4 +67,5 @@ vim.lsp.enable({
 	"terraformls",
 	"bashls",
 	"markdown_oxide",
+	"pylsp",
 })
