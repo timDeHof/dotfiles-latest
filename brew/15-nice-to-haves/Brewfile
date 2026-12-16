@@ -1,8 +1,6 @@
 # Random tools I normally use
 
 # Adding taps (repos) on top
-tap "homebrew/bundle"
-tap "homebrew/services"
 tap "jesseduffield/lazygit"
 
 brew "expect"

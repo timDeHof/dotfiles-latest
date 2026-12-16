@@ -30,12 +30,15 @@ for arg in "$@"; do
   esac
 done
 
-if [[ -t 1 ]]; then
+if [[ -t 1 && -z ${NO_COLOR:-} ]]; then
   BOLD=$'\033[1m'; RED=$'\033[31m'; GREEN=$'\033[32m'
-  YELLOW=$'\033[33m'; BLUE=$'\033[34m'; DIM=$'\033[2m'; OFF=$'\033[0m'
+  YELLOW=$'\033[33m'; BLUE=$'\033[34m'; CYAN=$'\033[36m'; DIM=$'\033[2m'; OFF=$'\033[0m'
 else
-  BOLD=""; RED=""; GREEN=""; YELLOW=""; BLUE=""; DIM=""; OFF=""
+  BOLD=""; RED=""; GREEN=""; YELLOW=""; BLUE=""; CYAN=""; DIM=""; OFF=""
 fi
+# Nerd Font glyphs, matching bin/bootstrap.sh. Literal characters: bash 3.2 has no $'\u…'.
+I_OK="" I_NEW="" I_SWAP="" I_BOX="" I_SKIP=""
+I_ERR="" I_WARN="" I_DOT=""
 
 # ─────────────────────────────────────────────────────────────────────────────
 # ENTRIES:  source-relative-to-repo | target | guard
@@ -50,13 +53,17 @@ fi
 # no-op. The real zsh config is the zsh/ directory below; this repo's legacy
 # zshrc/zshrc-file.sh is NOT linked anywhere and would clobber it.
 # ─────────────────────────────────────────────────────────────────────────────
+# bin/bootstrap.sh records the chosen prompt here. It lives outside the repo so
+# the choice is never committed, and so a re-run keeps it instead of the default.
+PROMPT_TOML="$(cat "$HOME/.config/dotfiles/prompt" 2>/dev/null || true)"
+
 ENTRIES=(
   # zsh. zshenv-home MUST land at ~/.zshenv: zsh reads that from $HOME before
   # it knows about ZDOTDIR, and it is what points zsh at ~/.config/zsh.
   "zsh/zshenv-home|$HOME/.zshenv|"
   "zsh|$HOME/.config/zsh|"
   # starship.toml is referenced by zsh/prompt.zsh via $STARSHIP_CONFIG
-  "starship/starship.toml|$HOME/.config/starship.toml|cmd:starship"
+  "${PROMPT_TOML:-starship/starship.toml}|$HOME/.config/starship.toml|cmd:starship"
   "vimrc/vimrc-file|$HOME/.vimrc|"
   "vimrc/vimrc-file|$HOME/github/obsidian_main/.obsidian.vimrc|"
   "bashrc/bashrc-file.sh|$HOME/.bashrc|"
@@ -113,10 +120,31 @@ tilde() { printf '%s' "${1/#$HOME/$TILDE}"; }
 
 n_ok=0; n_create=0; n_repoint=0; n_backup=0; n_skip=0; n_err=0
 
-$DRY_RUN && echo "${BOLD}dry run — nothing will be modified${OFF}" && echo
+# the target column fits the longest target, so no row pushes ACTION out of line
+W=6
+for entry in "${ENTRIES[@]}"; do
+  IFS='|' read -r _ target _ <<<"$entry"
+  label="$(tilde "$target")"
+  if (( ${#label} > W )); then W=${#label}; fi
+done
 
-printf "${BOLD}%-52s %s${OFF}\n" "TARGET" "ACTION"
-printf '%s\n' "$(printf '─%.0s' {1..76})"
+# row ICON COLOR TARGET ACTION [DETAIL]: the icon and action share COLOR, DETAIL is dim
+row() {
+  printf "   %s%s%s  %-${W}s  %s%s%s%s\n" "$2" "$1" "$OFF" "$3" "$2" "$4" "$OFF" "${5:+ ${DIM}$5${OFF}}"
+}
+# count N COLOR ICON WORD: a summary item, dimmed when N is 0
+count() {
+  local color="$2"
+  if [[ $1 -eq 0 ]]; then color="$DIM"; fi
+  printf '  %s%s %d %s%s' "$color" "$3" "$1" "$4" "$OFF"
+}
+
+if $DRY_RUN; then
+  printf '   %s%s  dry run, nothing will be modified%s\n\n' "$YELLOW$BOLD" "$I_WARN" "$OFF"
+fi
+
+printf "   %s   %-${W}s  %s%s\n" "$DIM$BOLD" "TARGET" "ACTION" "$OFF"
+printf '   %s%s%s\n' "$DIM" "$(printf '─%.0s' $(seq 1 $((W + 22))))" "$OFF"
 
 for entry in "${ENTRIES[@]}"; do
   IFS='|' read -r rel target guard <<<"$entry"
@@ -124,12 +152,12 @@ for entry in "${ENTRIES[@]}"; do
   label="$(tilde "$target")"
 
   if [[ ! -e "$src" && ! -L "$src" ]]; then
-    printf "%-52s ${RED}%s${OFF}\n" "$label" "ERROR source missing: $rel"
+    row "$I_ERR" "$RED" "$label" "error" "source missing: $rel"
     ((++n_err)); continue
   fi
 
   if ! guard_ok "$guard"; then
-    printf "%-52s ${DIM}%s${OFF}\n" "$label" "skip (${guard} not satisfied)"
+    row "$I_SKIP" "$DIM" "$label" "skip" "${guard} not found"
     ((++n_skip)); continue
   fi
 
@@ -138,21 +166,21 @@ for entry in "${ENTRIES[@]}"; do
     # ".../fastfetch/" is functionally identical to ".../fastfetch"
     current="$(readlink "$target")"
     if [[ "${current%/}" == "$src" ]]; then
-      printf "%-52s ${GREEN}%s${OFF}\n" "$label" "ok"
+      row "$I_OK" "$GREEN" "$label" "ok"
       ((++n_ok)); continue
     fi
-    printf "%-52s ${YELLOW}%s${OFF}\n" "$label" "repoint (was $current)"
+    row "$I_SWAP" "$YELLOW" "$label" "repoint" "was $(tilde "$current")"
     ((++n_repoint))
   elif [[ -e "$target" ]]; then
     if needs_backup "$target"; then
-      printf "%-52s ${YELLOW}%s${OFF}\n" "$label" "backup + replace"
+      row "$I_BOX" "$YELLOW" "$label" "backup + replace"
       ((++n_backup))
     else
-      printf "%-52s ${YELLOW}%s${OFF}\n" "$label" "replace (repo-owned, no backup)"
+      row "$I_SWAP" "$YELLOW" "$label" "replace" "repo-owned, no backup"
       ((++n_repoint))
     fi
   else
-    printf "%-52s ${BLUE}%s${OFF}\n" "$label" "create"
+    row "$I_NEW" "$BLUE" "$label" "create"
     ((++n_create))
   fi
 
@@ -160,15 +188,29 @@ for entry in "${ENTRIES[@]}"; do
 
   mkdir -p "$(dirname "$target")"
   if [[ -e "$target" && ! -L "$target" ]] && needs_backup "$target"; then
-    backup="${target}_backup_$(date +%Y%m%d%H%M%S)"
+    if [[ -n "${DOTFILES_BACKUP_DIR:-}" ]]; then
+      # set by bin/bootstrap.sh: one dated folder that mirrors the paths under $HOME
+      backup="$DOTFILES_BACKUP_DIR/${target#"$HOME"/}"
+      mkdir -p "$(dirname "$backup")"
+    else
+      backup="${target}_backup_$(date +%Y%m%d%H%M%S)"
+    fi
     mv "$target" "$backup"
-    printf "  ${DIM}backed up to %s${OFF}\n" "$(tilde "$backup")"
+    printf '   %s   ╰─ backed up to %s%s\n' "$DIM" "$(tilde "$backup")" "$OFF"
   fi
   ln -snf "$src" "$target"
 done
 
+printf '   %s%s%s\n' "$DIM" "$(printf '─%.0s' $(seq 1 $((W + 22))))" "$OFF"
+printf '   %ssummary:%s' "$BOLD" "$OFF"
+count "$n_ok" "$GREEN" "$I_OK" ok
+count "$n_create" "$BLUE" "$I_NEW" create
+count "$n_repoint" "$YELLOW" "$I_SWAP" repoint
+count "$n_backup" "$YELLOW" "$I_BOX" backup
+count "$n_skip" "$DIM" "$I_SKIP" skip
+count "$n_err" "$RED" "$I_ERR" error
 echo
-printf "${BOLD}%s${OFF}  ${GREEN}%d ok${OFF}, %d create, %d repoint/replace, %d backup, ${DIM}%d skip${OFF}, ${RED}%d error${OFF}\n" \
-  "summary:" "$n_ok" "$n_create" "$n_repoint" "$n_backup" "$n_skip" "$n_err"
-$DRY_RUN && echo && echo "${DIM}re-run without --dry-run to apply${OFF}"
+if $DRY_RUN; then
+  printf '\n   %s%s%s  %sre-run without --dry-run to apply%s\n' "$CYAN" "$I_DOT" "$OFF" "$DIM" "$OFF"
+fi
 exit 0
