@@ -1,6 +1,4 @@
 # Adding taps (repos) on top
-tap "homebrew/bundle"
-tap "homebrew/services"
 tap "jesseduffield/lazygit"
 
 

@@ -2,8 +2,6 @@
 # https://github.com/linkarzu/dotfiles-latest/blob/main/brew/10-essential/Brewfile
 
 # Adding taps (repos) on top
-tap "homebrew/bundle"
-tap "homebrew/services"
 tap "jesseduffield/lazygit"
 
 cask "font-meslo-lg-nerd-font"

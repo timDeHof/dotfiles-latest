@@ -2,8 +2,6 @@
 # https://github.com/linkarzu/dotfiles-latest/blob/main/brew/00-base/Brewfile
 
 # Adding taps (repos) on top as I was getting errors
-tap "homebrew/bundle"
-tap "homebrew/services"
 tap "jesseduffield/lazygit"
 tap "FelixKratz/formulae"
 
