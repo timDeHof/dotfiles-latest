@@ -48,6 +48,8 @@ vim.diagnostic.config({
 	update_in_insert = false,
 	severity_sort = true,
 	virtual_text = { prefix = "●", source = "if_many" },
+	-- The float counts sources when it opens; inline text counts them when each server's text is drawn
+	float = { source = "if_many" },
 	signs = {
 		text = {
 			[vim.diagnostic.severity.ERROR] = diagnostic_icons.Error,
