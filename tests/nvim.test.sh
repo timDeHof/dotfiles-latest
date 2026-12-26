@@ -15,7 +15,7 @@ fi
 
 tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$tmp/config" "$tmp/emptydir" "$tmp/envtest" "$tmp/tstest" \
-  "$tmp/oiltest/trash" "$tmp/oiltest/watch" "$tmp/oiltest/hidden" "$tmp/oiltest/tree" "$tmp/debugtest" "$tmp/neotest"
+  "$tmp/oiltest/trash" "$tmp/oiltest/watch" "$tmp/oiltest/hidden" "$tmp/oiltest/tree" "$tmp/debugtest" "$tmp/neotest" "$tmp/replace"
 ln -s "$ROOT/nvim/dehott-nvim" "$tmp/config/nvim"
 for f in .env .env.local .env.production .env.example .env.sample notes.txt; do
   echo "FAKE_TEST_VALUE=1" > "$tmp/envtest/$f"
@@ -50,6 +50,11 @@ describe("sum", () => {
   });
 });
 EOF
+printf 'oldName one\nkeep\n' > "$tmp/replace/[id].txt"
+echo 'oldName two' > "$tmp/replace/b.txt"
+echo 'oldName hidden' > "$tmp/replace/.env"
+echo 'oldName ignored' > "$tmp/replace/ignored.txt"
+echo 'ignored.txt' > "$tmp/replace/.ignore"
 touch "$tmp/oiltest/watch/existing.txt" \
   "$tmp/oiltest/hidden/visible.txt" "$tmp/oiltest/hidden/.dotfile" "$tmp/oiltest/hidden/.DS_Store" \
   "$tmp/oiltest/tree/visible.txt" "$tmp/oiltest/tree/.dotfile"
@@ -74,6 +79,7 @@ run lsp "$tmp/emptydir" -c "luafile $T/lsp.lua"
 # -V1 makes Neovim record which file set each keymap; the log keeps its messages off the output
 run keymaps "$tmp/emptydir" "-V1$tmp/verbose.log" -c "luafile $T/keymaps.lua"
 run debug "$tmp/debugtest" app.ts -c "luafile $T/debug.lua"
+run replace "$tmp/replace" "[id].txt" -c "luafile $T/replace.lua"
 # Vitest comes from npm's cache, or the network the first time
 if (cd "$tmp/neotest" && npm install --prefer-offline --no-audit --no-fund --silent); then
   run neotest "$tmp/neotest" sum.test.ts -c "luafile $T/neotest.lua"
