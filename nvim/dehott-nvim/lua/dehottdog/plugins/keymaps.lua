@@ -69,6 +69,10 @@ vim.api.nvim_create_autocmd("FileType", {
 	end,
 })
 
+map("n", "<leader>s", function()
+	require("persistence").load()
+end, { desc = "Restore project session" })
+
 map("n", "<leader>f", function()
 	require("conform").format({ async = true, lsp_format = "fallback" })
 end, { desc = "Format buffer" })
