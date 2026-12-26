@@ -30,7 +30,7 @@ report("11 servers enabled, 5 not", #wrong == 0, "wrong=" .. table.concat(wrong,
 local packages = {
 	"lua-language-server", "vtsls", "eslint-lsp", "oxlint", "tailwindcss-language-server", "css-lsp",
 	"rust-analyzer", "copilot-language-server", "markdown-oxide", "terraform-ls", "bash-language-server",
-	"python-lsp-server", "prettier", "prettierd", "oxfmt", "stylua", "shfmt",
+	"python-lsp-server", "prettier", "prettierd", "oxfmt", "stylua", "shfmt", "js-debug-adapter",
 }
 local registry = require("mason-registry")
 local missing = {}
@@ -39,7 +39,7 @@ for _, p in ipairs(packages) do
 		missing[#missing + 1] = p
 	end
 end
-report(#packages .. " Mason packages installed", #packages == 17 and #missing == 0, "missing=" .. table.concat(missing, ","))
+report(#packages .. " Mason packages installed", #packages == 18 and #missing == 0, "missing=" .. table.concat(missing, ","))
 
 local dir = os.getenv("NVIM_TEST_DIR") .. "/pyproject/"
 vim.fn.mkdir(dir, "p")

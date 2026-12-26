@@ -20,6 +20,8 @@ require("mason-tool-installer").setup({
 		"oxfmt",
 		"stylua",
 		"shfmt",
+		-- Debug adapters
+		"js-debug-adapter",
 	},
 	auto_update = false,
 	run_on_start = true,

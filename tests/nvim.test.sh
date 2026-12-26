@@ -15,7 +15,7 @@ fi
 
 tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$tmp/config" "$tmp/emptydir" "$tmp/envtest" "$tmp/tstest" \
-  "$tmp/oiltest/trash" "$tmp/oiltest/watch" "$tmp/oiltest/hidden" "$tmp/oiltest/tree"
+  "$tmp/oiltest/trash" "$tmp/oiltest/watch" "$tmp/oiltest/hidden" "$tmp/oiltest/tree" "$tmp/debugtest"
 ln -s "$ROOT/nvim/dehott-nvim" "$tmp/config/nvim"
 for f in .env .env.local .env.production .env.example .env.sample notes.txt; do
   echo "FAKE_TEST_VALUE=1" > "$tmp/envtest/$f"
@@ -25,6 +25,16 @@ printf -- '--- a\n+++ b\n' > "$tmp/tstest/t.diff"
 printf 'local x = 1\n' > "$tmp/tstest/t.lua"
 printf 'const x = 1\n' > "$tmp/tstest/t.ts"
 printf '# Title\n\nText\n' > "$tmp/tstest/t.mdx"
+cat > "$tmp/debugtest/app.ts" <<'EOF'
+function total(items: { price: number }[]): number {
+  let sum = 0;
+  for (const item of items) {
+    sum += item.price;
+  }
+  return sum;
+}
+console.log("total", total([{ price: 3 }, { price: 9 }]));
+EOF
 touch "$tmp/oiltest/watch/existing.txt" \
   "$tmp/oiltest/hidden/visible.txt" "$tmp/oiltest/hidden/.dotfile" "$tmp/oiltest/hidden/.DS_Store" \
   "$tmp/oiltest/tree/visible.txt" "$tmp/oiltest/tree/.dotfile"
@@ -48,6 +58,7 @@ run highlights "$tmp/emptydir" -c "luafile $T/highlights.lua"
 run lsp "$tmp/emptydir" -c "luafile $T/lsp.lua"
 # -V1 makes Neovim record which file set each keymap; the log keeps its messages off the output
 run keymaps "$tmp/emptydir" "-V1$tmp/verbose.log" -c "luafile $T/keymaps.lua"
+run debug "$tmp/debugtest" app.ts -c "luafile $T/debug.lua"
 run dashboard "$tmp/emptydir" -c "luafile $T/dashboard.lua"
 
 if command -v tmux >/dev/null; then
