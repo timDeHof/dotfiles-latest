@@ -30,6 +30,7 @@ vim.pack.add({
 	"https://github.com/nvim-neotest/nvim-nio",
 	"https://github.com/nvim-neotest/neotest",
 	"https://github.com/marilari88/neotest-vitest",
+	"https://github.com/MagicDuck/grug-far.nvim",
 })
 
 require("dehottdog.plugins.colorscheme")
@@ -45,5 +46,6 @@ require("dehottdog.plugins.formatting")
 require("dehottdog.plugins.git")
 require("dehottdog.plugins.debug")
 require("dehottdog.plugins.test")
+require("dehottdog.plugins.replace")
 require("dehottdog.plugins.ai")
 require("dehottdog.plugins.keymaps")
