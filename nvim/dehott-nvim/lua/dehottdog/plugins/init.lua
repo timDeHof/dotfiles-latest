@@ -27,6 +27,9 @@ vim.pack.add({
 	"https://github.com/rachartier/tiny-cmdline.nvim",
 	"https://github.com/mfussenegger/nvim-dap",
 	{ src = "https://github.com/igorlfs/nvim-dap-view", version = vim.version.range("^1") },
+	"https://github.com/nvim-neotest/nvim-nio",
+	"https://github.com/nvim-neotest/neotest",
+	"https://github.com/marilari88/neotest-vitest",
 })
 
 require("dehottdog.plugins.colorscheme")
@@ -41,5 +44,6 @@ require("dehottdog.plugins.coding")
 require("dehottdog.plugins.formatting")
 require("dehottdog.plugins.git")
 require("dehottdog.plugins.debug")
+require("dehottdog.plugins.test")
 require("dehottdog.plugins.ai")
 require("dehottdog.plugins.keymaps")

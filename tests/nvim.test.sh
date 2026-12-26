@@ -15,7 +15,7 @@ fi
 
 tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$tmp/config" "$tmp/emptydir" "$tmp/envtest" "$tmp/tstest" \
-  "$tmp/oiltest/trash" "$tmp/oiltest/watch" "$tmp/oiltest/hidden" "$tmp/oiltest/tree" "$tmp/debugtest"
+  "$tmp/oiltest/trash" "$tmp/oiltest/watch" "$tmp/oiltest/hidden" "$tmp/oiltest/tree" "$tmp/debugtest" "$tmp/neotest"
 ln -s "$ROOT/nvim/dehott-nvim" "$tmp/config/nvim"
 for f in .env .env.local .env.production .env.example .env.sample notes.txt; do
   echo "FAKE_TEST_VALUE=1" > "$tmp/envtest/$f"
@@ -34,6 +34,21 @@ function total(items: { price: number }[]): number {
   return sum;
 }
 console.log("total", total([{ price: 3 }, { price: 9 }]));
+EOF
+echo '{ "private": true, "devDependencies": { "vitest": "5.1.2" } }' > "$tmp/neotest/package.json"
+cat > "$tmp/neotest/sum.test.ts" <<'EOF'
+import { describe, expect, it } from "vitest";
+
+const sum = (a: number, b: number): number => a + b;
+describe("sum", () => {
+  it("adds two numbers", () => {
+    const got = sum(1, 2);
+    expect(got).toBe(3);
+  });
+  it("adds wrongly", () => {
+    expect(sum(1, 2)).toBe(4);
+  });
+});
 EOF
 touch "$tmp/oiltest/watch/existing.txt" \
   "$tmp/oiltest/hidden/visible.txt" "$tmp/oiltest/hidden/.dotfile" "$tmp/oiltest/hidden/.DS_Store" \
@@ -59,6 +74,13 @@ run lsp "$tmp/emptydir" -c "luafile $T/lsp.lua"
 # -V1 makes Neovim record which file set each keymap; the log keeps its messages off the output
 run keymaps "$tmp/emptydir" "-V1$tmp/verbose.log" -c "luafile $T/keymaps.lua"
 run debug "$tmp/debugtest" app.ts -c "luafile $T/debug.lua"
+# Vitest comes from npm's cache, or the network the first time
+if (cd "$tmp/neotest" && npm install --prefer-offline --no-audit --no-fund --silent); then
+  run neotest "$tmp/neotest" sum.test.ts -c "luafile $T/neotest.lua"
+else
+  echo "== neotest"
+  echo "SKIP: npm could not install vitest"
+fi
 run dashboard "$tmp/emptydir" -c "luafile $T/dashboard.lua"
 
 if command -v tmux >/dev/null; then
