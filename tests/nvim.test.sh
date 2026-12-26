@@ -79,6 +79,7 @@ run oil "$tmp/oiltest" -c "luafile $T/oil.lua"
 run treesitter "$tmp/emptydir" -c "luafile $T/treesitter.lua"
 run highlights "$tmp/emptydir" -c "luafile $T/highlights.lua"
 run lsp "$tmp/emptydir" -c "luafile $T/lsp.lua"
+run diagnostics "$tmp/emptydir" -c "luafile $T/diagnostics.lua"
 # -V1 makes Neovim record which file set each keymap; the log keeps its messages off the output
 run keymaps "$tmp/emptydir" "-V1$tmp/verbose.log" -c "luafile $T/keymaps.lua"
 run debug "$tmp/debugtest" app.ts -c "luafile $T/debug.lua"
